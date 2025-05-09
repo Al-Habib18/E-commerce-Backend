@@ -20,7 +20,7 @@ const corsOptions = {
 app.use(paymentSuccessRoute);
 
 app.use(express.json());
-app.use(cors(corsOptions));
+app.use(cors()); //TODO: set corsOption
 app.use(morgan("dev"));
 app.use(clerkMiddleware()); // clerk middleware for auth
 app.use(express.urlencoded({ extended: true }));

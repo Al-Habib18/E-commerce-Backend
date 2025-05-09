@@ -29,6 +29,6 @@ router.put(
 );
 router.delete("/:id", /* requireAuth(),  */ deleteProductById);
 
-router.get("/:id/reviews", getAllReviewsOfProduct); // public route
+router.get("/reviews/:id", getAllReviewsOfProduct); // public route
 
 export default router;

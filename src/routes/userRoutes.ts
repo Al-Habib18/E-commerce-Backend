@@ -9,8 +9,8 @@ import {
 
 const router = express.Router();
 
-router.get("/:id/products", getAllProductsOfUser);
-router.get("/:id/shipping-addresses", getShippingAddressOfUser);
+router.get("/products/:id", getAllProductsOfUser);
+router.get("/shipping-addresses/:id", getShippingAddressOfUser);
 router.put("/clerk/:id", updateUserController);
 
 export default router;

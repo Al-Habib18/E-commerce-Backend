@@ -30,8 +30,6 @@ const sendPaymentSuccessEmail = async (orderId: string) => {
             `,
         });
 
-        console.log("email data:-", data);
-
         if (error) {
             console.error("Error sending payment confirmation email:", error);
         } else {
