@@ -1,7 +1,7 @@
 /** @format */
 
 import { OrderStatus, PaymentStatus } from "@prisma/client";
-import prisma from "../schemas/prisma";
+import prisma from "../services/prisma";
 
 const seedOrders = async () => {
     await prisma.order.createMany({

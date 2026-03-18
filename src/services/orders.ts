@@ -1,6 +1,6 @@
 /** @format */
 
-import prisma from "../schemas/prisma";
+import prisma from "./prisma";
 import { PaymentStatus, OrderStatus } from "@prisma/client";
 import { defaults } from "../config/defaults";
 
@@ -51,7 +51,7 @@ export const getAllOrdersOfUser = async (id: string) => {
 
 export const updatePaymentStatusOfOrderById = async (
     id: string,
-    paymentStatus: PaymentStatus
+    paymentStatus: PaymentStatus,
 ) => {
     const existingOrder = await prisma.order.findUnique({ where: { id } });
 

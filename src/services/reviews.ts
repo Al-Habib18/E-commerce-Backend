@@ -1,6 +1,6 @@
 /** @format */
 
-import prisma from "../schemas/prisma";
+import prisma from "./prisma";
 
 export const getAllReviewsOfProduct = async (id: string) => {
     const reviews = await prisma.review.findMany({ where: { productId: id } });

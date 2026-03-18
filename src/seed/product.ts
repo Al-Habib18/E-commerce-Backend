@@ -1,6 +1,6 @@
 /** @format */
 
-import prisma from "../schemas/prisma";
+import prisma from "../services/prisma";
 
 const seedProducts = async () => {
     await prisma.product.createMany({

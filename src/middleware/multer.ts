@@ -2,31 +2,28 @@
 
 import multer, { FileFilterCallback } from "multer";
 import { Request } from "express";
+import { v2 as cloudinary } from "cloudinary";
 
-// Use memory storage for direct upload to S3
-const storage = multer.memoryStorage();
-
-// Accept only JPEG and PNG images
+// ============================================================
+// FILE FILTER - shared across all storage strategies
+// ============================================================
 const fileFilter = (
     req: Request,
     file: Express.Multer.File,
-    cb: FileFilterCallback
+    cb: FileFilterCallback,
 ): void => {
-    const allowedTypes = ["image/jpeg", "image/png"];
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     if (allowedTypes.includes(file.mimetype)) {
         cb(null, true);
     } else {
-        cb(new Error("Only JPEG and PNG images are allowed"));
+        cb(new Error("Only JPEG, PNG, and WebP images are allowed"));
     }
 };
 
-// Export configured multer middleware
 const upload = multer({
-    storage,
+    storage: multer.memoryStorage(),
     fileFilter,
-    limits: {
-        fileSize: 5 * 1024 * 1024, // Optional: limit file size to 5MB
-    },
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
 });
 
 export default upload;

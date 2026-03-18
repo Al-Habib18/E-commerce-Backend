@@ -1,6 +1,6 @@
 /** @format */
 
-import prisma from "../schemas/prisma";
+import prisma from "./prisma";
 
 export const createShippingAddress = async (data: any) => {
     const shippingAddress = await prisma.shippingAddress.create({ data });

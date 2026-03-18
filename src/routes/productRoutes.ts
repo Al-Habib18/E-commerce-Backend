@@ -12,13 +12,12 @@ import {
 } from "../controllers/products/index";
 import upload from "../middleware/multer";
 
-import { requireAuth } from "@clerk/express";
 
 const router = require("express").Router();
 
 //TODO: protect all routes
 router.get("/", getAllProducts); // public route
-router.post("/", upload.single("image"), /* requireAuth(), */ createProduct);
+router.post("/", upload.single("image"), createProduct);
 
 router.get("/:id", getProductById); // public route
 

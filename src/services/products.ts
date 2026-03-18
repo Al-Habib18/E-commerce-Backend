@@ -1,7 +1,7 @@
 /** @format */
 
 import { defaults } from "../config/defaults";
-import prisma from "../schemas/prisma";
+import prisma from "./prisma";
 import { Category } from "@prisma/client";
 
 export const getAllProducts = async (data: {

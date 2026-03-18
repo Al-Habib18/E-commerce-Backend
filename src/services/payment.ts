@@ -1,6 +1,6 @@
 /** @format */
 
-import prisma from "../schemas/prisma";
+import prisma from "./prisma";
 import { PaymentStatus } from "@prisma/client";
 import { getOrderById } from "./orders";
 

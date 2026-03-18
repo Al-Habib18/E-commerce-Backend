@@ -1,16 +1,91 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+// enum AuthProvider {
+//   EMAIL
+//   GOOGLE
+//   FACEBOOK
+// }
+enum VerificationCodeType {
+  REGISTRATION
+  FORGOT_PASSWORD
+  RESET_PASSWORD
+}
+
+model VerificationCode {
+  id String @id @default(cuid())
+
+  email String
+  user  User?  @relation(fields: [email], references: [email])
+
+  otp       String // SHA-256 hex hash of the raw OTP
+  type      VerificationCodeType
+  verified  Boolean              @default(false)
+  attempts  Int                  @default(0) // brute-force guard
+  lockedAt  DateTime? // set when attempts >= MAX
+  expiresAt DateTime
+  createdAt DateTime             @default(now())
+
+  @@index([email, type])
+}
+
+model User {
+  id          String  @id @default(cuid())
+  fullName    String
+  email       String  @unique
+  phoneNumber String? @unique
+  password    String? // nullable for OAuth users
+  avatar      String?
+
+  role Role @default(CUSTOMER)
+  // provider AuthProvider @default(EMAIL)
+
+  isActive        Boolean @default(true)
+  isEmailVerified Boolean @default(false)
+  isPhoneVerified Boolean @default(false)
+
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // relations
+  orders            Order[]
+  reviews           Review[]
+  shippingAddresses ShippingAddress[]
+  refreshTokens     RefreshToken[]
+  verificationCodes VerificationCode[]
+
+  @@index([email])
+  @@index([role])
+  @@index([isActive])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Product {
@@ -19,29 +94,44 @@ model Product {
   name         String
   description  String
   price        Float
-  discount     Float?    // optional
+  discount     Float?
   category     Category
-  image        String  //  image URLs
   stock        Int
-  rating       Float?  @default(0)
+  rating       Float?   @default(0)
   reviewsCount Int?     @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  reviews      Review[]
+  images  ProductImage[]
+  reviews Review[]
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  altText   String?
+  isPrimary Boolean  @default(false)
+  order     Int      @default(0) // for sorting display order
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
 }
 
 model Review {
   id        String   @id @default(cuid())
   userId    String
   productId String
-  rating    Int      // 1–5
+  rating    Int // 1–5
   comment   String
-  image     String?  // optional image
+  image     String? // optional image
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  product   Product  @relation(fields: [productId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
 }
 
 enum Category {
@@ -67,46 +157,46 @@ enum PaymentStatus {
   UNPAID
 }
 
-
 model Order {
-  id                 String              @id @default(cuid())
-  userId             String
-  shippingAddressId  String
-  productIds         String[]
-  quantity           Int
-  totalAmount        Float
-  orderStatus        OrderStatus      @default(PENDING)
-  paymentStatus      PaymentStatus    @default(UNPAID)
-  createdAt          DateTime         @default(now())
-  updatedAt          DateTime         @updatedAt
+  id                String        @id @default(cuid())
+  userId            String
+  shippingAddressId String
+  productIds        String[]
+  quantity          Int
+  totalAmount       Float
+  orderStatus       OrderStatus   @default(PENDING)
+  paymentStatus     PaymentStatus @default(UNPAID)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
-  shippingAddress    ShippingAddress  @relation(fields: [shippingAddressId], references: [id])
+  shippingAddress ShippingAddress @relation(fields: [shippingAddressId], references: [id])
+  user            User            @relation(fields: [userId], references: [id])
 }
 
 model ShippingAddress {
-  id           String   @id @default(cuid())
-  userId       String
-  division     String
-  district     String
-  upzila       String
-  postalCode   String
-  phoneNumber  String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id          String   @id @default(cuid())
+  userId      String
+  division    String
+  district    String
+  upzila      String
+  postalCode  String
+  phoneNumber String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  orders       Order[]  @relation
+  orders Order[] @relation
+  user   User    @relation(fields: [userId], references: [id])
 }
 
-
 model Payment {
-  id             String   @id @default(cuid())
-  orderId        String
-  paymentStatus  PaymentStatus
-  amount         Float
-  currency       String
-  transactionId  String   @unique
-  paymentMethod  String
-  paymentDate    DateTime @default(now())
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id            String        @id @default(cuid())
+  orderId       String
+  paymentStatus PaymentStatus
+  amount        Float
+  currency      String
+  transactionId String        @unique
+  paymentMethod String
+  paymentDate   DateTime      @default(now())
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 }
