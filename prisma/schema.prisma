@@ -50,7 +50,7 @@ model User {
   fullName    String
   email       String  @unique
   phoneNumber String? @unique
-  password    String? // nullable for OAuth users
+  password    String 
   avatar      String?
 
   role Role @default(CUSTOMER)

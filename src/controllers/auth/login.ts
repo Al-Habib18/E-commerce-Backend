@@ -3,8 +3,10 @@
 import { Request, Response } from "express";
 import { userLoginSchema } from "../../schemas/auth";
 import { getAccessToken, hasMatched } from "../../utils/token";
-import { createRefreshToken } from "../../lib/auth";
-import { getAccountByEmail } from "../../lib/account";
+import { getUserByEmail } from "../../services/users";
+import { createRefreshToken } from "../../services/auth";
+// import { createRefreshToken } from "../../lib/auth";
+// import { getAccountByEmail } from "../../lib/account";
 
 const loginController = async (req: Request, res: Response) => {
     try {
@@ -16,7 +18,7 @@ const loginController = async (req: Request, res: Response) => {
 
         const { email, password } = parsedBody.data;
 
-        const account = await getAccountByEmail(email);
+        const account = await getUserByEmail(email);
         if (!account) {
             res.status(404).json({ message: "User not found" });
             return;
@@ -29,9 +31,10 @@ const loginController = async (req: Request, res: Response) => {
         }
 
         const payload = {
-            accountId: account.id,
+            userId: account.id,
             role: account.role,
-            hospitalId: account.user?.hospitalId,
+            email: account.email,
+            isEmailVerified: account.isEmailVerified,
         };
 
         const [accessToken, refreshToken] = await Promise.all([

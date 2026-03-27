@@ -5,7 +5,7 @@ import logoutController from "./logout";
 import refreshTokenController from "./refresh";
 
 //...........................
-import forgotPasswordController from "./forgot-password";
+// import forgotPasswordController from "./forgot-password";
 import resetPasswordController from "./reset-password";
 import verifyOtpController from "./verifyOtp";
 
@@ -14,7 +14,7 @@ export {
     loginController,
     logoutController,
     refreshTokenController,
-    forgotPasswordController,
+    // forgotPasswordController,
     resetPasswordController,
     verifyOtpController,
 };
