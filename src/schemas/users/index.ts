@@ -38,10 +38,7 @@ export const userBaseSchema = z.object({
 
 export const CreateUserInput = userBaseSchema
     .extend({
-        password: z
-            .string()
-            .min(6, "Password must be at least 6 characters")
-            .optional(), // nullable in DB (OAuth case)
+        password: z.string().min(6, "Password must be at least 6 characters"),
     })
     .refine(
         (data) => data.email || data.phoneNumber,

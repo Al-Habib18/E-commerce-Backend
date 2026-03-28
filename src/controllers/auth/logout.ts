@@ -1,7 +1,7 @@
 /** @format */
 
 import { Request, Response } from "express";
-import { deleteRefreshTokenByAccountId } from "../../lib/auth";
+import { deleteRefreshTokenByUserId } from "../../services/auth";
 import { userIdSchema } from "../../schemas/auth";
 
 // Deletes ALL refresh tokens for user — logs out all devices
@@ -15,7 +15,7 @@ const logoutController = async (req: Request, res: Response) => {
             });
             return;
         }
-        await deleteRefreshTokenByAccountId(userId);
+        await deleteRefreshTokenByUserId(userId);
         res.status(200).json({ message: "Logged out successfully" });
     } catch (err) {
         console.error("logoutController error:", err);

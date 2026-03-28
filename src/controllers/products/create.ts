@@ -1,52 +1,78 @@
 /** @format */
 
 import { Request, Response } from "express";
-import { createProduct as createNewProduct } from "../../services/products";
-import { createProductSchema } from "../../schemas/index";
-import { badRequest, serverError, unauthorized } from "../../utils/request";
-import s3 from "../../config/s3";
-import { v4 as uuidv4 } from "uuid";
-import { AWS_S3_BUCKET_NAME, AWS_REGION } from "../../config/env";
 
-const createProduct = async (req: Request, res: Response) => {
+import { createProductBodySchema } from "../../schemas/poducts";
+import { createProduct } from "../../services/products";
+import uploadToCloudinary from "../../utils/uploadToCloudinary";
+
+
+// ─── Controller ───────────────────────────────────────────────────────────────
+
+const createProductController = async (req: Request, res: Response) => {
     try {
-        if (!req.body) return badRequest(res, "No body found");
-        if (!req.file) return badRequest(res, "No file found");
+        const files = req.files as Express.Multer.File[] | undefined;
 
-        const file = req.file;
-        const uniqueKey = `products/${uuidv4()}-${file.originalname}`;
-
-        if (!file) return badRequest(res, "No file found");
-        if (!file.buffer) return badRequest(res, "No file buffer found");
-        if (!file.mimetype) return badRequest(res, "No file mimetype found");
-
-
-        const imageUrl = `https://${AWS_S3_BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com/${uniqueKey}`;
-
-        const data = {
-            userId,
-            name: req.body.name,
-            description: req.body.description,
+        // ── 1. Parse & validate body ──────────────────────────────────────────────
+        const parsed = createProductBodySchema.safeParse({
+            ...req.body,
             price: Number(req.body.price),
-            discount: Number(req.body.discount),
-            category: req.body.category,
-            image: imageUrl,
+            discount: req.body.discount ? Number(req.body.discount) : undefined,
             stock: Number(req.body.stock),
-        };
-        // Validate product data
-        const result = createProductSchema.safeParse(data);
-        if (!result.success) return badRequest(res, result.error.message);
+        });
 
-        const product = await createNewProduct(result.data);
+        if (!parsed.success) {
+            res.status(400).json({
+                success: false,
+                message: "Validation failed",
+                errors: parsed.error.flatten().fieldErrors,
+            });
+            return;
+        }
+
+        // ── 2. Upload all images to Cloudinary in parallel ────────────────────────
+        let images: {
+            url: string;
+            altText?: string;
+            isPrimary: boolean;
+            order: number;
+        }[] = [];
+
+        if (files && files.length > 0) {
+            const uploadResults = await Promise.all(
+                files.map((file) =>
+                    uploadToCloudinary(file.buffer, file.originalname),
+                ),
+            );
+
+            images = uploadResults.map((result, index) => ({
+                url: result.url,
+                altText: files[index].originalname,
+                isPrimary: index === 0, // first image is primary
+                order: index,
+            }));
+        }
+
+        // ── 3. Create product + images in DB ──────────────────────────────────────
+        const userId = req.user!.id; // from JWT auth middleware
+
+        const product = await createProduct(userId, {
+            ...parsed.data,
+            images,
+        });
 
         res.status(201).json({
+            success: true,
             message: "Product created successfully",
             data: product,
         });
-    } catch (err) {
-        console.error("Error in creating product:", err);
-        return serverError(res, "Internal Server Error");
+    } catch (error) {
+        console.error("[createProductController]", error);
+        res.status(500).json({
+            success: false,
+            message: "Internal server error",
+        });
     }
 };
 
-export default createProduct;
+export default createProductController;

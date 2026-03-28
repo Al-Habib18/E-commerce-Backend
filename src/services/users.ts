@@ -38,9 +38,7 @@ const userBaseSelect = {
 // ── Create ────────────────────────────────────────────────────────────────────
 
 export const createUser = async (data: CreateUserInput) => {
-    const hashedPassword = data.password
-        ? await generateHash(data.password)
-        : null;
+    const hashedPassword = await generateHash(data.password);
 
     return prisma.user.create({
         data: {

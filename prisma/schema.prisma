@@ -54,7 +54,6 @@ model User {
   avatar      String?
 
   role Role @default(CUSTOMER)
-  // provider AuthProvider @default(EMAIL)
 
   isActive        Boolean @default(true)
   isEmailVerified Boolean @default(false)
